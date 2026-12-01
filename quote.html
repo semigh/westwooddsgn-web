@@ -63,25 +63,26 @@
         </aside>
 
         <div class="quote-form-wrap">
-          <!-- IMPORTANT: Replace YOUR_FORM_ID with your Formspree endpoint -->
-          <!-- Sign up free at formspree.io, create a form, and paste your endpoint here -->
-          <form id="quote-form" class="quote-form" data-endpoint="https://formspree.io/f/xgobljdy" novalidate>
+          <form id="quote-form" class="quote-form" action="https://formspree.io/f/xgobljdy" method="post">
 
             <div class="form-row">
               <div class="form-group">
                 <label for="first-name">First Name <span aria-hidden="true">*</span></label>
-                <input type="text" id="first-name" name="first_name" required autocomplete="given-name" />
+                <input type="text" id="first-name" name="first_name" required autocomplete="given-name" aria-describedby="first-name-error" />
+                <small id="first-name-error" class="form-error" hidden></small>
               </div>
               <div class="form-group">
                 <label for="last-name">Last Name <span aria-hidden="true">*</span></label>
-                <input type="text" id="last-name" name="last_name" required autocomplete="family-name" />
+                <input type="text" id="last-name" name="last_name" required autocomplete="family-name" aria-describedby="last-name-error" />
+                <small id="last-name-error" class="form-error" hidden></small>
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group">
                 <label for="email">Email <span aria-hidden="true">*</span></label>
-                <input type="email" id="email" name="email" required autocomplete="email" />
+                <input type="email" id="email" name="email" required autocomplete="email" aria-describedby="email-error" />
+                <small id="email-error" class="form-error" hidden></small>
               </div>
               <div class="form-group">
                 <label for="phone">Phone</label>
@@ -91,7 +92,7 @@
 
             <div class="form-group">
               <label for="project-type">Project Type <span aria-hidden="true">*</span></label>
-              <select id="project-type" name="project_type" required>
+              <select id="project-type" name="project_type" required aria-describedby="project-type-error">
                 <option value="" disabled selected>Select a category…</option>
                 <option value="custom-furniture">Custom Furniture (table, desk, bench, etc.)</option>
                 <option value="built-ins">Built-Ins (bookcase, entertainment center, etc.)</option>
@@ -100,6 +101,7 @@
                 <option value="commercial">Commercial / Retail</option>
                 <option value="other">Other / Not Sure</option>
               </select>
+              <small id="project-type-error" class="form-error" hidden></small>
             </div>
 
             <div class="form-row">
@@ -129,13 +131,15 @@
 
             <div class="form-group">
               <label for="location">City / Area <span aria-hidden="true">*</span></label>
-              <input type="text" id="location" name="location" placeholder="e.g. Port Angeles, Sequim, Victoria…" required />
+              <input type="text" id="location" name="location" placeholder="e.g. Port Angeles, Sequim, Victoria…" required aria-describedby="location-error" />
+              <small id="location-error" class="form-error" hidden></small>
             </div>
 
             <div class="form-group">
               <label for="description">Project Description <span aria-hidden="true">*</span></label>
-              <textarea id="description" name="description" required
+              <textarea id="description" name="description" required aria-describedby="description-error"
                 placeholder="Tell us what you have in mind. Dimensions, materials, style references, special requirements — anything helps."></textarea>
+              <small id="description-error" class="form-error" hidden></small>
             </div>
 
             <div class="form-group">
@@ -152,6 +156,7 @@
               </select>
             </div>
 
+            <p id="quote-form-error" class="form-error" role="alert"></p>
             <button type="submit" class="btn btn-primary form-submit">Send Quote Request</button>
             <p class="form-note">We respond within 1 business day. Your information is never shared.</p>
           </form>

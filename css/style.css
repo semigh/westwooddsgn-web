@@ -598,6 +598,10 @@ section { padding: 6rem 0; }
 .form-group textarea { min-height: 130px; resize: vertical; }
 .form-submit { width: 100%; padding: 1rem; font-size: 0.9rem; }
 .form-note { font-size: 0.78rem; color: var(--color-mid); margin-top: 0.75rem; text-align: center; }
+.quote-form .form-error { color: #a12626; font-size: 0.85rem; }
+.quote-form [aria-invalid="true"] { border-color: #a12626; }
+#quote-form-error { margin: 0; }
+#quote-form-error:not(:empty) { margin-bottom: 0.75rem; }
 
 /* === ABOUT PAGE === */
 .about-page { padding-top: 120px; }

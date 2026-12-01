@@ -80,12 +80,57 @@ document.addEventListener('DOMContentLoaded', () => {
     revealEls.forEach(el => observer.observe(el));
   }
 
-  // === Quote form submission (Power Automate) ===
+  // === Quote form submission (Formspree) ===
   const quoteForm = document.getElementById('quote-form');
   if (quoteForm) {
+    const submitBtn = quoteForm.querySelector('[type="submit"]');
+    const submissionError = document.getElementById('quote-form-error');
+    const requiredFields = [...quoteForm.querySelectorAll('[required]')];
+    const requiredMessages = {
+      'first-name': 'Please enter your first name.',
+      'last-name': 'Please enter your last name.',
+      email: 'Please enter your email address.',
+      'project-type': 'Please select a project type.',
+      location: 'Please enter your city or area.',
+      description: 'Please describe your project.'
+    };
+
+    const validateField = (field) => {
+      let message = '';
+      if (!field.value.trim()) {
+        message = requiredMessages[field.id];
+      } else if (field.validity.typeMismatch) {
+        message = 'Please enter a valid email address.';
+      } else if (!field.validity.valid) {
+        message = field.validationMessage;
+      }
+
+      const error = document.getElementById(`${field.id}-error`);
+      error.textContent = message;
+      error.hidden = !message;
+      if (message) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+      return !message;
+    };
+
+    requiredFields.forEach(field => {
+      const revalidate = () => {
+        if (field.hasAttribute('aria-invalid')) validateField(field);
+      };
+      field.addEventListener('input', revalidate);
+      field.addEventListener('change', revalidate);
+    });
+
     quoteForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const submitBtn = quoteForm.querySelector('[type="submit"]');
+      if (submitBtn.disabled) return;
+      submissionError.textContent = '';
+      const invalidFields = requiredFields.filter(field => !validateField(field));
+      if (invalidFields.length) {
+        invalidFields[0].focus();
+        return;
+      }
+
       const originalText = submitBtn.textContent;
       submitBtn.textContent = 'Sending…';
       submitBtn.disabled = true;
@@ -95,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const payload = {};
         formData.forEach((value, key) => { payload[key] = value; });
 
-        const response = await fetch(quoteForm.dataset.endpoint, {
+        const response = await fetch(quoteForm.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify(payload)
@@ -114,9 +159,12 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch {
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
-        alert('Something went wrong. Please email us at info@westwooddsgn.com');
+        submissionError.textContent = "We couldn't confirm your request was received. Please try again or email us at info@westwooddsgn.com. Your details are still here.";
       }
     });
+
+    // Use custom inline validation only when the JS handler is installed.
+    quoteForm.noValidate = true;
   }
 
 });

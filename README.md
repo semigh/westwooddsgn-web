@@ -18,7 +18,7 @@ westwooddsgn-web/
 ├── staticwebapp.config.json  # Azure routing + security headers
 └── .github/
     └── workflows/
-        └── azure-static-web-apps.yml  # CI/CD pipeline
+        └── azure-static-web-apps-wonderful-smoke-05fd4c810.yml  # CI/CD pipeline
 ```
 
 ## Quote Form Setup
@@ -32,10 +32,11 @@ The quote form uses [Formspree](https://formspree.io) for serverless form handli
 
 ## Azure Deployment
 
-1. Create an Azure Static Web Apps resource in Azure Portal
-2. Connect to this GitHub repo
-3. Azure auto-generates `AZURE_STATIC_WEB_APPS_API_TOKEN` as a repo secret
-4. Every push to `main` auto-deploys
+1. Azure Static Web Apps resource: `wonderful-smoke-05fd4c810` ([default Azure hostname](https://wonderful-smoke-05fd4c810.7.azurestaticapps.net)).
+2. Deployment uses `.github/workflows/azure-static-web-apps-wonderful-smoke-05fd4c810.yml`.
+3. Required GitHub Actions secret: `AZURE_STATIC_WEB_APPS_API_TOKEN_WONDERFUL_SMOKE_05FD4C810`.
+4. Pushes to `main` automatically deploy to Azure unless CI is skipped.
+5. Pull requests support Azure preview deployments unless CI is skipped.
 
 ## Custom Domain
 

@@ -9,7 +9,7 @@ Static site for [www.westwooddsgn.com](https://www.westwooddsgn.com/), the sole 
 - `robots.txt`, `sitemap.xml`: crawler configuration and preferred URLs
 - `staticwebapp.config.json`: route aliases and security headers
 - `scripts/seo_check.py`: dependency-free Python SEO regression and HTTP checks
-- `.github/workflows/`: Azure deployment and SEO source checks
+- `.github/workflows/`: Azure deployment, SEO source checks and production SEO checks
 
 ## Business identity and search
 
@@ -39,7 +39,13 @@ python scripts/seo_check.py
 
 The SEO workflow runs source-only checks on PRs and main pushes (and supports manual runs). A review-only commit with `[skip ci]` deliberately skips initial PR checks and preview deployment; run the source check locally before approval. When the owner approves deployment, do not include `[skip ci]` in the merge/squash commit message.
 
-After authorized deployment, run:
+### Automated production verification
+
+The [Production SEO checks](https://github.com/semigh/westwooddsgn-web/actions/workflows/production-seo-check.yml) workflow runs after a successful Azure CI/CD push deployment to `main`. It checks out the triggering deployment revision, ignores pull-request preview deployments and failed deployments, and retries temporary failures up to three attempts. The workflow reports its final result in GitHub Actions; it does not deploy or use Azure credentials. GitHub notification delivery depends on your Actions notification settings.
+
+To check production without a deployment, open GitHub Actions → Production SEO checks → Run workflow → main. Manual checks use the selected main revision, so run after any in-progress deployment finishes. The checks inspect the current public site; a newer deployment can supersede an earlier one while verification is running. They do not prove that every deployed byte matches the source revision.
+
+Local fallback (from the deployed revision):
 
 ```sh
 python scripts/seo_check.py --live

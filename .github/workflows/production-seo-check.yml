@@ -1,0 +1,64 @@
+name: Production SEO checks
+
+on:
+  workflow_run:
+    workflows: ["Azure Static Web Apps CI/CD"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-seo:
+    name: Verify live website
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out the deployed revision (or main for manual runs)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run read-only production checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "## Production SEO verification"
+            echo ""
+            echo "Target: https://www.westwooddsgn.com/"
+            echo "Checked against source revision: $(git rev-parse HEAD)"
+            echo ""
+            echo "GET requests only. Simulated crawler user agents do not establish real crawler IP access or indexing."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          # Bounded retries allow for transient CDN/network failures after deployment.
+          for attempt in 1 2 3; do
+            echo "Production SEO check attempt $attempt of 3"
+            if timeout 180s python -u scripts/seo_check.py --live; then
+              echo "PASS: live checks succeeded on attempt $attempt." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            else
+              status=$?
+              echo "Attempt $attempt failed (exit $status)."
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              sleep "$((30 * attempt))"
+            fi
+          done
+
+          echo "FAIL: live checks did not pass after three attempts. Inspect the job log." >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

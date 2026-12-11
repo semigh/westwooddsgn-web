@@ -75,7 +75,7 @@ westwooddsgn-web/
 1. Create a feature branch; make scoped changes and run `python scripts/seo_check.py`.
 2. Open a pull request for owner review. Use `[skip ci]` on review-only commits when preview deployments are not authorized.
 3. Merge only with owner approval; a normal main push triggers Azure deployment.
-4. After deployment, verify with `python scripts/seo_check.py --live` and inspect Cloudflare and webmaster reports. No test inquiries.
+4. After a successful main deployment, the Production SEO checks workflow runs read-only live checks automatically. Review its result in GitHub Actions; use Run workflow on main for an on-demand check. Local fallback: `python scripts/seo_check.py --live`. Inspect Cloudflare and webmaster reports separately. No test inquiries.
 
 ## Change Log
 

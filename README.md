@@ -1,56 +1,54 @@
 # West Wood Design — Website
 
-Static site for [westwooddsgn.com](https://westwooddsgn.com), hosted on Azure Static Web Apps.
+Static site for [www.westwooddsgn.com](https://www.westwooddsgn.com/), the sole official domain, hosted on Azure Static Web Apps.
 
 ## Structure
 
+- `index.html`, `portfolio.html`, `about.html`, `quote.html`: public pages
+- `css/style.css`, `js/main.js`, `images/`: static assets
+- `robots.txt`, `sitemap.xml`: crawler configuration and preferred URLs
+- `staticwebapp.config.json`: route aliases and security headers
+- `scripts/seo_check.py`: dependency-free Python SEO regression and HTTP checks
+- `.github/workflows/`: Azure deployment and SEO source checks
+
+## Business identity and search
+
+Use West Wood Design as the public brand and West Wood Design LLC as the legal name. The current website publishes Port Angeles, WA; (949) 529-4249; info@westwooddsgn.com; and Washington State contractor registration WESTWWD747KQ (owner-confirmed active on 2026-12-10). Keep visible content, JSON-LD, directories and quote contact information synchronized. Do not publish an unapproved street address or unverified profile links. Confirm changes to contact details or service coverage with the owner.
+
+Canonical URLs are the www homepage (`/`) and the existing `.html` paths. Extensionless aliases remain supported. If adding public pages, add matching canonical tags and update the sitemap and checks. Keep robots directives consistent with Cloudflare's effective production policy. OAI-SearchBot is explicitly allowed; the wildcard also allows other crawlers (including GPTBot unless another policy blocks it). Training-crawler policy is a separate owner decision.
+
+## Quote form
+
+The existing Formspree integration is configured in `quote.html` and `js/main.js`. Do not submit a live inquiry as part of SEO checks. The optional referral dropdown includes ChatGPT Search (`chatgpt`).
+
+## Deployment and domain
+
+- Azure Static Web Apps resource: `wonderful-smoke-05fd4c810`.
+- Deployment workflow: `.github/workflows/azure-static-web-apps-wonderful-smoke-05fd4c810.yml`.
+- Pushes to `main` deploy automatically unless CI is skipped. Pull requests can trigger preview deployments.
+- Registrar: Network Solutions; DNS and apex-to-www forwarding: Cloudflare (owner-reported verification 2026-12-02).
+- Preserve paths and query strings in permanent apex redirects. Do not change DNS or deploy without owner approval.
+
+## Verification
+
+Run from a checkout of the proposed branch before merge:
+
+```sh
+python scripts/seo_check.py
 ```
-westwooddsgn-web/
-├── index.html              # Home
-├── portfolio.html          # Portfolio gallery
-├── about.html              # About page
-├── quote.html              # Quote request form
-├── css/
-│   └── style.css           # All styles
-├── js/
-│   └── main.js             # Navigation, scroll effects, form handling
-├── images/                 # All site images
-├── staticwebapp.config.json  # Azure routing + security headers
-└── .github/
-    └── workflows/
-        └── azure-static-web-apps-wonderful-smoke-05fd4c810.yml  # CI/CD pipeline
+
+The SEO workflow runs source-only checks on PRs and main pushes (and supports manual runs). A review-only commit with `[skip ci]` deliberately skips initial PR checks and preview deployment; run the source check locally before approval. When the owner approves deployment, do not include `[skip ci]` in the merge/squash commit message.
+
+After authorized deployment, run:
+
+```sh
+python scripts/seo_check.py --live
 ```
 
-## Quote Form Setup
-
-The quote form uses [Formspree](https://formspree.io) for serverless form handling.
-
-1. Create a free account at formspree.io
-2. Create a new form (target: `info@westwooddsgn.com` or `woody@westwooddsgn.com`)
-3. Copy your form endpoint (looks like `https://formspree.io/f/xabcdefg`)
-4. Replace `YOUR_FORM_ID` in `quote.html`
-
-## Azure Deployment
-
-1. Azure Static Web Apps resource: `wonderful-smoke-05fd4c810` ([default Azure hostname](https://wonderful-smoke-05fd4c810.7.azurestaticapps.net)).
-2. Deployment uses `.github/workflows/azure-static-web-apps-wonderful-smoke-05fd4c810.yml`.
-3. Required GitHub Actions secret: `AZURE_STATIC_WEB_APPS_API_TOKEN_WONDERFUL_SMOKE_05FD4C810`.
-4. Pushes to `main` automatically deploy to Azure unless CI is skipped.
-5. Pull requests support Azure preview deployments unless CI is skipped.
-
-## Custom Domain
-
-After Azure deploy:
-1. In Azure Static Web Apps → Custom Domains → Add
-2. Set CNAME: `westwooddsgn.com` → `<your-app>.azurestaticapps.net`
-3. Azure provisions SSL automatically
+The live mode makes GET requests only. It checks the canonical pages, robots.txt, sitemap.xml, redirect path/query preservation, true 404s, CSS and logo using simulated crawler user agents. It cannot establish access from real crawler IPs or indexing status. Review Cloudflare security events and Google/Bing webmaster reports separately. Never submit the quote form in these checks.
 
 ## TODO
 
-- [ ] Replace `(360) 555-0000` with actual phone number
-- [ ] Replace `YOUR_FORM_ID` with Formspree endpoint
-- [ ] Add team photos to About page
-- [ ] Add more portfolio photos as projects complete
-- [ ] Set up Formspree account and form
-- [ ] Azure Static Web Apps resource creation
-- [ ] DNS cutover from Squarespace
+- Add team photos to About and real portfolio case studies.
+- Verify actual crawler access and submit the sitemap in webmaster consoles after deployment.
+- Confirm directory consistency and customer-facing address policy before expanding business listings.

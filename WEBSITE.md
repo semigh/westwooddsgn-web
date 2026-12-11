@@ -5,9 +5,9 @@
 | Component | Details |
 |---|---|
 | **Canonical URL** | https://www.westwooddsgn.com |
-| **Apex redirect** | `westwooddsgn.com` → `https://www.westwooddsgn.com` via Network Solutions URL Forwarding (301) |
+| **Apex redirect** | `westwooddsgn.com` → `https://www.westwooddsgn.com` via Cloudflare (301; preserve path and query) |
 | **Hosting** | Azure Static Web Apps (Free tier) |
-| **DNS / Domain registrar** | Network Solutions (Register.com) |
+| **DNS / Domain registrar** | Cloudflare DNS / Network Solutions registrar |
 | **GitHub repo** | `semigh/westwooddsgn-web`, branch `main` |
 | **Deployment** | Auto-deploy on push to `main` (GitHub Actions / Azure SWA workflow) |
 | **SSL cert** | DigiCert, CN=www.westwooddsgn.com — provisioned by Azure SWA |
@@ -17,18 +17,9 @@ On 2026-06-12, Scott set up web forwarding in Network Solutions which overwrote 
 
 **Lesson:** Network Solutions' web forwarding feature modifies DNS records for ALL subdomains via wildcard. Always add an explicit `www` CNAME after enabling web forwarding.
 
-## ⚠️ Known SSL Limitation
+## Current canonical domain and redirects
 
-Network Solutions does **not** support ALIAS/ANAME records, so the apex domain (`westwooddsgn.com`) cannot point directly to Azure SWA. Instead it uses HTTP URL forwarding.
-
-**Problem:** If a browser attempts `https://westwooddsgn.com` directly (before the Network Solutions redirect resolves), it hits a server without a valid cert for the apex domain → `NET::ERR_CERT_COMMON_NAME_INVALID`.
-
-**Workaround options:**
-1. *(Current)* URL forwarding works for HTTP; most browsers will follow the redirect fine.
-2. *(Better)* Move DNS to Cloudflare — supports CNAME flattening + free SSL proxy for apex domain.
-3. Provision a cert for the apex domain in Azure SWA (requires ALIAS record support at registrar — not available at Network Solutions).
-
-**Current status:** Acceptable for now. Canonical URL is `www.westwooddsgn.com`. Document this with Scott before changing DNS providers.
+The earlier Network Solutions forwarding/SSL limitation is historical. DNS migrated to Cloudflare on 2026-06-24. Owner-reported tests on 2026-12-02 confirmed HTTP/HTTPS apex 301 redirects to the HTTPS www host, preserving paths and query strings; the Azure default hostname also redirected to www. Keep the www URL as the sole official domain. Verify current behavior with `python scripts/seo_check.py --live` after authorized deployment. Do not re-enable registrar forwarding without approval.
 
 ## Site Structure
 
@@ -44,7 +35,9 @@ westwooddsgn-web/
 │   └── main.js         # All JS (form handling, nav, etc.)
 ├── images/
 │   └── hero.jpg        # Current hero background (to be replaced with wood round photo)
-├── fonts/              # Self-hosted fonts
+├── robots.txt          # Search crawler policy
+├── sitemap.xml         # Canonical public URLs
+├── scripts/seo_check.py # Offline and read-only live checks
 └── staticwebapp.config.json  # Azure SWA routing rules
 ```
 
@@ -79,10 +72,10 @@ westwooddsgn-web/
 
 ## Deployment Workflow
 
-1. Edit files in `/home/semigh/.openclaw/workspace/westwooddsgn-web/`
-2. `git add -A && git commit -m "description" && git push`
-3. Azure SWA auto-deploys within ~1-2 minutes
-4. Verify at https://www.westwooddsgn.com
+1. Create a feature branch; make scoped changes and run `python scripts/seo_check.py`.
+2. Open a pull request for owner review. Use `[skip ci]` on review-only commits when preview deployments are not authorized.
+3. Merge only with owner approval; a normal main push triggers Azure deployment.
+4. After deployment, verify with `python scripts/seo_check.py --live` and inspect Cloudflare and webmaster reports. No test inquiries.
 
 ## Change Log
 

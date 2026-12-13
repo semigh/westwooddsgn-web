@@ -34,7 +34,8 @@ westwooddsgn-web/
 ├── js/
 │   └── main.js         # All JS (form handling, nav, etc.)
 ├── images/
-│   └── hero.jpg        # Current hero background (to be replaced with wood round photo)
+│   ├── hero-office.jpg # Home page hero background (attic office)
+│   └── hero.jpg        # Attic remodel photo used in portfolio tiles
 ├── robots.txt          # Search crawler policy
 ├── sitemap.xml         # Canonical public URLs
 ├── scripts/seo_check.py # Offline and read-only live checks
@@ -63,7 +64,7 @@ westwooddsgn-web/
 | Element | Current Value |
 |---|---|
 | Nav logo height | 144px (3× from original 48px — updated 2026-06-16) |
-| Hero background | `background-image: url('images/hero.jpg')` — pending replacement with wood round photo |
+| Hero background | `background-image: url('../images/hero-office.jpg')` (path is relative to css/) |
 | Color scheme | Dark charcoal nav, warm wood accent tones |
 
 ## Pending Work

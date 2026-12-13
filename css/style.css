@@ -188,7 +188,7 @@ section { padding: 6rem 0; }
 .hero-bg {
   position: absolute;
   inset: 0;
-  background-image: url('../images/hero.jpg');
+  background-image: url('../images/hero-office.jpg');
   background-size: cover;
   background-position: center 30%;
   transform: scale(1.05);

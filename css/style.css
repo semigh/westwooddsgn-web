@@ -39,7 +39,7 @@ h1, h2, h3, h4 {
   line-height: 1.2;
 }
 h1 { font-size: clamp(2.2rem, 5vw, 4rem); }
-h2 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); }
+h2, .quote-sidebar h1 { font-size: clamp(1.8rem, 3.5vw, 2.8rem); }
 h3 { font-size: clamp(1.2rem, 2.5vw, 1.6rem); }
 
 p { font-size: 1rem; line-height: 1.75; color: var(--color-mid); }
@@ -545,7 +545,7 @@ section { padding: 6rem 0; }
   align-items: start;
   padding: 5rem 0;
 }
-.quote-sidebar h2 { margin-bottom: 1rem; }
+.quote-sidebar h1 { margin-bottom: 1rem; }
 .quote-sidebar p { margin-bottom: 1.5rem; }
 .quote-sidebar ul { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
 .quote-sidebar ul li {
